@@ -1,10 +1,8 @@
 # 7-Day South Indian Vegetarian Meal Plan Prompt
 
-Copy everything below the line into any AI chat tool. Only edit the **FOR** block.
-
 ---
 
-# FOR (edit this block only)
+# FOR
 - Age: 35
 - Gender: Male
 - Activity level: Desk job, walks 30 minutes a day
