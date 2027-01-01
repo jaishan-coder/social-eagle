@@ -1,0 +1,135 @@
+{
+  "name": "Get Rows",
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1nKtRE0OZtH2Jwi6lc-41UOMdFfLTxQCS4sB_wccCcm4",
+          "mode": "list",
+          "cachedResultName": "students",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nKtRE0OZtH2Jwi6lc-41UOMdFfLTxQCS4sB_wccCcm4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1056394797,
+          "mode": "list",
+          "cachedResultName": "students_clean",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nKtRE0OZtH2Jwi6lc-41UOMdFfLTxQCS4sB_wccCcm4/edit#gid=1056394797"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "155e5b3e-815f-4c36-95e3-a6cbf0caef92",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "lLlpGZj94JCX29UC",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Keep only rows that have a name\nconst rows = $input.all().map(i => i.json).filter(r => r.name);\n\n// Empty sheet: return nothing, so no email is sent\nif (rows.length === 0) return [];\n\nconst lines = rows.map(r => `- ${r.name}: ${r.course} (${r.status})`).join('\\n');\n\nreturn [{\n  json: {\n    subject: `Student Summary: ${rows.length} students`,\n    body: `Hi,\\n\\nHere is the latest data from the sheet:\\n\\n${lines}\\n\\nRegards,\\nYour Automation Bot`,\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        512,
+        0
+      ],
+      "id": "0350f759-1c57-4be8-a71f-74c2e2bbf088",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "514ae1cc-69f9-4d25-9106-2a3726647709",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "sendTo": "jaishan2002@gmail.com",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        736,
+        0
+      ],
+      "id": "f360e8bc-6e17-49fd-b956-b62d2883d575",
+      "name": "Send a message",
+      "webhookId": "bd58b119-5aa5-4c23-9c91-194f863ac7d8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "fAshgmVH4tk1rAk9",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fa2ece38-5d1f-4dac-9dd9-3f445c0bc331",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "951adf607994dd5054d07eae524d41d8e97e99b7212c45f019de8e4d949000f6"
+  },
+  "nodeGroups": [],
+  "id": "KhJZQi8hpB0bqKTy",
+  "tags": []
+}
